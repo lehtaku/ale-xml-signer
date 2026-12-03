@@ -1,0 +1,19 @@
+{
+  "name": "ale-xml-signer",
+  "version": "1.0.0",
+  "description": "Enveloped XMLDSig signer for Finnish Tax Administration (Vero) certificate service requests",
+  "main": "src/sign.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "node-forge": "^1.4.4",
+    "xml-crypto": "^6.4.0"
+  },
+  "type": "module",
+  "bin": {
+    "ale-xml-signer": "bin/ale-xml-signer.js"
+  }
+}
