@@ -1,7 +1,7 @@
 {
   "name": "ale-xml-signer",
   "version": "1.0.0",
-  "description": "Enveloped XMLDSig signer for Finnish Tax Administration (Vero) certificate service requests",
+  "description": "Enveloped XMLDSig signer with a fixed RSA-SHA256 / exclusive C14N profile",
   "main": "src/sign.js",
   "scripts": {
     "test": "node --test"

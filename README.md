@@ -1,14 +1,18 @@
 # ale-xml-signer
 
-Signs XML requests for the Finnish Tax Administration (Vero) certificate service with an enveloped XMLDSig signature, per [step 4 of Vero's renewal example](https://www.vero.fi/en/About-us/it_developer/certificate-service/renewal-of-certificate/example-of-renewing-a-certificate/).
+Signs XML documents with an enveloped XMLDSig signature using a fixed profile. Built for and tested against the [Finnish Tax Administration (Vero) certificate service](#vero-certificate-service).
+
+## Signature profile
 
 - Canonicalization: `xml-exc-c14n`
-- Signature: RSA-SHA256, digest SHA-256
+- Signature: RSA-SHA256, digest SHA-256 (the signing key must be RSA)
 - Reference `URI=""` with the `enveloped-signature` transform
 - `KeyInfo/X509Data/X509Certificate` holds the signing certificate
 - `Signature` is appended as the last child of the signed element
 
-When the input is a SOAP envelope, only the Body payload (e.g. `RenewCertificateRequest`) is signed as a standalone document and then placed back in the envelope. Comments and whitespace-only text are removed before signing, as Vero recommends.
+Comments and whitespace-only text are removed before signing, so the signed document differs from the input in those respects. Do not use it for documents where whitespace is significant.
+
+A plain XML document is signed at its root element. When the input is a SOAP 1.1 or 1.2 envelope, only the first element in the Body is signed as a standalone document and then placed back in the envelope. This is not WS-Security: services that expect the signature in the SOAP Header will reject the output.
 
 ## Requirements
 
@@ -28,11 +32,11 @@ npm link
 ## Usage
 
 ```sh
-# PFX containing the current certificate and its private key
-PFX_PASSWORD=... ale-xml-signer renew.xml --pfx current.pfx
+# PFX containing the signing certificate and its private key
+PFX_PASSWORD=... ale-xml-signer input.xml --pfx signing.pfx
 
 # or PEM private key + certificate
-ale-xml-signer renew.xml --key private.key --cert current.cer
+ale-xml-signer input.xml --key private.key --cert signing.cer
 ```
 
 Without `npm link`, run `node bin/ale-xml-signer.js` instead of `ale-xml-signer`.
@@ -49,11 +53,20 @@ Without `npm link`, run `node bin/ale-xml-signer.js` instead of `ale-xml-signer`
 
 Use either `--pfx` or `--key` + `--cert`, not both.
 
-Output goes to `renew_signed.xml` (override with `--out`). Do not reformat the signed file, or Vero returns `PKI010`.
-
-Sign with the **current** certificate's private key, not the new key used for the CSR.
+Output goes to `input_signed.xml` (override with `--out`). Do not reformat the signed file, because that invalidates the signature.
 
 Prefer `PFX_PASSWORD` over `--password` so the password does not end up in shell history.
+
+## Vero certificate service
+
+The signature profile and SOAP handling follow [step 4 of Vero's renewal example](https://www.vero.fi/en/About-us/it_developer/certificate-service/renewal-of-certificate/example-of-renewing-a-certificate/). The Body payload (e.g. `RenewCertificateRequest`) is signed, and comments and whitespace are removed as Vero recommends.
+
+```sh
+PFX_PASSWORD=... ale-xml-signer renew.xml --pfx current.pfx
+```
+
+- Sign with the **current** certificate's private key, not the new key used for the CSR.
+- A reformatted signed file is rejected by Vero with `PKI010`.
 
 ## Test
 
